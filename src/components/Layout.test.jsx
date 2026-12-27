@@ -82,7 +82,7 @@ describe('Layout', () => {
     );
   });
 
-  it('shows a copyright line in the footer', () => {
+  it('links the copyright credit to the maker', () => {
     renderWithProviders(
       <Layout>
         <p>page content</p>
@@ -90,7 +90,11 @@ describe('Layout', () => {
     );
 
     const footer = within(screen.getByRole('contentinfo'));
-    expect(footer.getByText('© 2025-2026 RezaLabs')).toBeInTheDocument();
+    expect(footer.getByText(/© 2025-2026/)).toBeInTheDocument();
+    expect(footer.getByRole('link', { name: 'RezaLabs' })).toHaveAttribute(
+      'href',
+      'https://rezalabs.com'
+    );
   });
 
   it('says that the tools still work when the connection drops', () => {

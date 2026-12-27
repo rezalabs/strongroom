@@ -120,7 +120,15 @@ export function Layout({ children }) {
 
       <footer className="border-t-2 border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="text-ink-muted">© 2025-2026 RezaLabs</p>
+          <p className="text-ink-muted">
+            © 2025-2026{' '}
+            <a
+              href="https://rezalabs.com"
+              className="decoration-accent decoration-2 underline-offset-4 hover:underline"
+            >
+              RezaLabs
+            </a>
+          </p>
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 font-semibold">
             <li>
               <FooterLink to="/how-it-works">How it works</FooterLink>

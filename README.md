@@ -152,7 +152,7 @@ server.js             Express static server for self-hosting
 
 ## Development Process
 
-This project is built by RezaLabs with heavy assistance from large language models. Architecture, implementation, tests, and documentation are drafted through iterative prompting, and RezaLabs reviews every change before it lands.
+This project is built by [RezaLabs](https://rezalabs.com) with heavy assistance from large language models. Architecture, implementation, tests, and documentation are drafted through iterative prompting, and RezaLabs reviews every change before it lands.
 
 - RezaLabs reviews and approves every commit and every release. AI proposes changes, and RezaLabs accepts, rejects, or rewrites them.
 - RezaLabs owns every result. A defect is a failure of review, and RezaLabs fixes it as its own.
