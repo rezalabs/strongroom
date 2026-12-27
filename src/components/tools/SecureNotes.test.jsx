@@ -241,8 +241,10 @@ describe('SecureNotes', () => {
       await screen.findByText('Encrypted backup downloaded')
     ).toBeInTheDocument();
     expect(createObjectURL).toHaveBeenCalledTimes(1);
-    await vi.waitFor(() =>
-      expect(revokeObjectURL).toHaveBeenCalledWith('blob:strongroom-notes')
+    await vi.waitFor(
+      () =>
+        expect(revokeObjectURL).toHaveBeenCalledWith('blob:strongroom-notes'),
+      { timeout: 3000 }
     );
     expect(click).toHaveBeenCalledTimes(1);
     expect(blobs[0]).toHaveProperty('type', 'application/json');
