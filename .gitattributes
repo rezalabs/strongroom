@@ -1,0 +1,5 @@
+# Store every text file with LF endings, so the line endings in the repository
+# do not depend on each contributor's core.autocrlf setting.
+* text=auto eol=lf
+
+*.png binary

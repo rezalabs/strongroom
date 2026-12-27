@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["src/main.jsx!", "server.js!"],
+  "project": ["src/**/*.{js,jsx}!", "!src/**/*.test.{js,jsx}", "!src/test/**"],
+  "ignore": ["src/constants/routes.js"],
+  "ignoreBinaries": [],
+  "rules": {
+    "binaries": "warn",
+    "dependencies": "error",
+    "devDependencies": "error",
+    "unlisted": "error",
+    "exports": "error",
+    "files": "error",
+    "nsExports": "error",
+    "nsTypes": "error",
+    "types": "error"
+  }
+}

@@ -1,0 +1,1518 @@
+/*
+ * Global stylesheet, imported once by src/main.jsx. It holds the color
+ * primitives, the semantic tokens Tailwind turns into utilities, base element
+ * styles, and the shared component classes used across the tools and pages.
+ *
+ * The design is a strongroom drawn the way banknotes are engraved: flat ink,
+ * fine line work, and hardware that moves. Three rules keep it coherent.
+ *   1. Color says where you are. Each tool owns one ink, set by [data-ink].
+ *   2. The dial from the mark is the one control that shows off.
+ *   3. Bolts mean "locked". Nothing else may use them.
+ */
+@import 'tailwindcss';
+
+/*
+ * Raw palette values. Components never reference these directly; they use the
+ * semantic tokens in @theme below. Every documented text pairing meets WCAG
+ * 2.2 AA.
+ */
+:root {
+  --steel-0: #fafdfd;
+  --steel-50: #dceae8;
+  --steel-100: #e6f0ef;
+  --steel-150: #cfe0de;
+  --steel-200: #bccfcd;
+  --steel-500: #667475; /* 3:1 or more on every light surface */
+  --steel-600: #43524f; /* 4.5:1 or more on every light surface */
+  --steel-900: #0f1d1e;
+  --intaglio-300: #a4c5c3; /* 4.5:1 or more on every dark surface */
+  --intaglio-400: #6f9d9d; /* 3:1 or more on every dark surface */
+  --intaglio-600: #1f5558;
+  --intaglio-650: #17484b;
+  --intaglio-700: #083a3d;
+  --intaglio-750: #0b3336;
+  --intaglio-800: #0b292b;
+  --intaglio-850: #082b2d;
+  --intaglio-900: #062527;
+  --intaglio-950: #041a1c;
+  --brass-100: #fff0c2;
+  --brass-200: #f6dc94;
+  --brass-400: #f0b429;
+  --brass-700: #835608;
+  --red-50: #fdeceb;
+  --red-300: #ff9f98;
+  --red-700: #ac2724;
+  --red-950: #431c1f;
+  --orange-50: #feeedd;
+  --orange-300: #ffb877;
+  --orange-700: #8f4a12;
+  --orange-950: #43290f;
+  --green-50: #e0f6e6;
+  --green-300: #7fdba0;
+  --green-700: #1b643b;
+  --green-950: #103d2a;
+
+  /*
+   * Motion tokens. Hardware starts fast and stops dead, so everything eases
+   * out, and only bolts, dials, and latches are allowed to overshoot.
+   */
+  --press: 90ms;
+  --quick: 160ms;
+  --move: 280ms;
+  --swing: 420ms;
+  --stagger: 14ms;
+  --ease-stop: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-clunk: cubic-bezier(0.3, 1.5, 0.5, 1);
+
+  /* How far a door opens, and how far a bolt reaches out of its frame. */
+  --door-angle: -30deg;
+  --bolt-reach: 0.75rem;
+
+  color-scheme: light;
+}
+
+@theme {
+  /* Drop Tailwind's default palette so every color utility maps to a role. */
+  --color-*: initial;
+  --color-paper: var(--steel-50);
+  --color-surface: var(--steel-0);
+  --color-sunken: var(--steel-100);
+  --color-tint: var(--steel-150);
+  --color-line: var(--steel-200);
+  --color-line-strong: var(--steel-500);
+  --color-ink: var(--steel-900);
+  --color-ink-muted: var(--steel-600);
+  --color-primary: var(--intaglio-700);
+  --color-primary-hover: var(--intaglio-600);
+  --color-on-primary: var(--steel-0);
+  --color-accent: var(--brass-400);
+  --color-accent-soft: var(--brass-200);
+  --color-focus: var(--steel-900);
+  --color-digit: var(--brass-700);
+  --color-danger: var(--red-700);
+  --color-danger-wash: var(--red-50);
+  --color-warning: var(--orange-700);
+  --color-warning-wash: var(--orange-50);
+  --color-success: var(--green-700);
+  --color-success-wash: var(--green-50);
+
+  /* Verdicts from very weak to strong: gauge and large lettering only (3:1). */
+  --color-meter-1: #d23a32;
+  --color-meter-2: #c4620c;
+  --color-meter-3: #8a8600;
+  --color-meter-4: #1f8a4c;
+
+  /* The dial keeps the colors of the mark in both themes. */
+  --color-dial: var(--intaglio-700);
+  --color-dial-hub: var(--intaglio-800);
+  --color-dial-line: var(--steel-0);
+  --color-dial-rim: var(--intaglio-700);
+
+  /* Light that shows when a box door stands open. */
+  --color-lamp: var(--brass-100);
+  --font-sans:
+    'Archivo Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* Lettering: each step is about 1.3 times the one below it. */
+  --text-title: 1.625rem;
+  --text-title--line-height: 1;
+  --text-display: clamp(2.5rem, 1.75rem + 3.2vw, 4rem);
+  --text-display--line-height: 0.92;
+  --text-value: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);
+  --text-value--line-height: 1.5;
+
+  /* Radius grows with the size of the part: control, then plate. */
+  --radius-control: 0.375rem;
+  --radius-plate: 0.625rem;
+}
+
+/*
+ * Tool inks. A plate color always comes with the color that is legible on it
+ * and with a version for text on a plain surface. `inline` makes utilities
+ * read the variable where they are used, so [data-ink] can sit on any element.
+ */
+@theme inline {
+  --color-plate: var(--plate);
+  --color-on-plate: var(--on-plate);
+  --color-ink-text: var(--ink-text);
+}
+
+:root,
+[data-ink='password-generator'] {
+  --plate: #0a6664;
+  --on-plate: #ffffff;
+  --plate-digit: #ffd873;
+  --ink-text: #0a6664;
+}
+
+[data-ink='vault'] {
+  --plate: #083a3d;
+  --on-plate: #ffffff;
+  --plate-digit: #ffd873;
+  --ink-text: #083a3d;
+}
+
+[data-ink='passphrase-generator'] {
+  --plate: #f0b429;
+  --on-plate: #231800;
+  --plate-digit: #5c2c00;
+  --ink-text: #835608;
+}
+
+[data-ink='password-strength'] {
+  --plate: #2b49b5;
+  --on-plate: #ffffff;
+  --plate-digit: #ffd873;
+  --ink-text: #2b49b5;
+}
+
+[data-ink='hash-generator'] {
+  --plate: #f3a5b0;
+  --on-plate: #2e0a12;
+  --plate-digit: #7a1230;
+  --ink-text: #a02848;
+}
+
+[data-ink='token-generator'] {
+  --plate: #c93f1f;
+  --on-plate: #ffffff;
+  --plate-digit: #ffe9b0;
+  --ink-text: #b23417;
+}
+
+[data-ink='encryption-tool'] {
+  --plate: #a8d48f;
+  --on-plate: #10260a;
+  --plate-digit: #1d4a10;
+  --ink-text: #35691f;
+}
+
+[data-ink='secure-notes'] {
+  --plate: #61284f;
+  --on-plate: #ffffff;
+  --plate-digit: #ffd873;
+  --ink-text: #7d2f64;
+}
+
+/* Night: the same room with the lights down. Inks stay, surfaces go dark. */
+:root[data-theme='night'] {
+  --color-paper: var(--intaglio-900);
+  --color-surface: var(--intaglio-750);
+  --color-sunken: var(--intaglio-850);
+  --color-tint: var(--intaglio-600);
+  --color-line: var(--intaglio-600);
+  --color-line-strong: var(--intaglio-400);
+  --color-ink: #eefaf7;
+  --color-ink-muted: var(--intaglio-300);
+  --color-primary: var(--brass-400);
+  --color-primary-hover: #ffc94d;
+  --color-on-primary: #231800;
+  --color-accent-soft: #6b5011;
+  --color-focus: #ffffff;
+  --color-digit: #ffd873;
+  --color-danger: var(--red-300);
+  --color-danger-wash: var(--red-950);
+  --color-warning: var(--orange-300);
+  --color-warning-wash: var(--orange-950);
+  --color-success: var(--green-300);
+  --color-success-wash: var(--green-950);
+  --color-meter-1: #ff7d74;
+  --color-meter-2: #ff9f45;
+  --color-meter-3: #e2dd4e;
+  --color-meter-4: #5fd48a;
+  --color-dial: var(--intaglio-950);
+  --color-dial-hub: var(--intaglio-900);
+  --color-dial-rim: var(--intaglio-400);
+
+  /* Ink of everything outside a tool; the tools are below. */
+  --plate: #0b6a67;
+  --ink-text: #7fdcd6;
+
+  color-scheme: dark;
+}
+
+[data-theme='night'] {
+  & [data-ink='vault'] {
+    --plate: #0e4a4e;
+    --ink-text: #8fd6d2;
+  }
+
+  & [data-ink='password-generator'] {
+    --plate: #0b6a67;
+    --ink-text: #7fdcd6;
+  }
+
+  & [data-ink='passphrase-generator'] {
+    --ink-text: #ffd05e;
+  }
+
+  & [data-ink='password-strength'] {
+    --plate: #3b5bd0;
+    --ink-text: #b3c4ff;
+  }
+
+  & [data-ink='hash-generator'] {
+    --ink-text: #ffbcc6;
+  }
+
+  & [data-ink='token-generator'] {
+    --ink-text: #ffae98;
+  }
+
+  & [data-ink='encryption-tool'] {
+    --ink-text: #b5e29c;
+  }
+
+  & [data-ink='secure-notes'] {
+    --plate: #7f3869;
+    --ink-text: #f3b4dc;
+  }
+}
+
+/* Calm: every duration is zero, so state still changes but nothing travels. */
+:root[data-motion='calm'] {
+  --press: 0ms;
+  --quick: 0ms;
+  --move: 0ms;
+  --swing: 0ms;
+  --stagger: 0ms;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--color-line);
+  }
+
+  html {
+    scrollbar-color: var(--color-line-strong) transparent;
+    scroll-padding-top: 1.5rem;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  label:has(input[type='file']) {
+    cursor: pointer;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* Vault lettering: Archivo at its narrowest width and heavy weight. */
+  .heading {
+    font-stretch: 62%;
+    font-weight: 800;
+    letter-spacing: -0.005em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .skip-link {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 60;
+    padding: 0.5rem 0.875rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 600;
+    border-radius: var(--radius-control);
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus-visible {
+    transform: none;
+  }
+
+  .panel {
+    background: var(--color-surface);
+    border-radius: var(--radius-plate);
+  }
+
+  .label {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 650;
+  }
+
+  .hint {
+    font-size: 0.875rem;
+    color: var(--color-ink-muted);
+  }
+
+  /*
+   * Ink plate: the colored part of every tool. It carries the title and the
+   * one thing the tool is about, and it grows out of the box door that was
+   * clicked, because both use the same view-transition name.
+   */
+  .plate {
+    position: relative;
+    background: var(--plate);
+    color: var(--on-plate);
+    border-radius: var(--radius-plate);
+    isolation: isolate;
+  }
+
+  /* Around the plate and its bolts, so both travel together. */
+  .plate-frame {
+    position: relative;
+    isolation: isolate;
+    view-transition-name: plate;
+  }
+
+  /* Holds the engraving, which is cut off at the edge of the plate. */
+  .plate-art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .plate :focus-visible {
+    outline-color: var(--on-plate);
+  }
+
+  .plate .field:focus-visible {
+    outline-color: var(--on-plate);
+    outline-offset: 2px;
+  }
+
+  /*
+   * Engravings. All share one line and one fade, so seven different drawings
+   * still look like one hand. The fade runs out before the text begins.
+   */
+  .engraving {
+    --turned: none;
+
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 8.5rem;
+    height: 8.5rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 0.8;
+    opacity: 42%;
+    mask-image:
+      linear-gradient(to bottom left, black 30%, transparent 66%),
+      linear-gradient(black 46%, transparent 76%);
+    mask-composite: intersect;
+  }
+
+  .engraving > path {
+    transform-origin: center;
+    transition: transform var(--swing) var(--ease-stop);
+  }
+
+  /* Sized to end above the description on a door and the value on a plate. */
+  @media (width >= 40rem) {
+    .engraving {
+      width: 13rem;
+      height: 13rem;
+    }
+
+    .plate-art > .engraving {
+      width: 17rem;
+      height: 17rem;
+    }
+  }
+
+  /* Hovering a door sets its drawing in motion, each in its own way. */
+  [data-engraving='maze'] {
+    --turned: rotate(90deg);
+  }
+
+  [data-engraving='braid'] {
+    --turned: translateX(-25px);
+  }
+
+  [data-engraving='columns'] {
+    --turned: translateY(-14px);
+  }
+
+  [data-engraving='board'] {
+    --turned: rotate(-90deg);
+  }
+
+  [data-engraving='honeycomb'] {
+    --turned: scale(1.18);
+  }
+
+  [data-engraving='scramble'] {
+    --turned: translateX(-22px);
+  }
+
+  [data-engraving='sheets'] {
+    --turned: translate(8px, -8px);
+  }
+
+  /* The safe face is large and round, so it is cut off instead of faded. */
+  [data-engraving='safe'] {
+    mask-image: none;
+    opacity: 24%;
+  }
+
+  .plate-art > [data-engraving='safe'] {
+    top: 50%;
+    width: 22rem;
+    height: 22rem;
+    transform: translate(42%, -42%);
+  }
+
+  /*
+   * Bolts, thrown out of the right edge while something is locked. They sit
+   * behind the plate and slide, so locking never moves the layout.
+   */
+  .bolts {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    z-index: -1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    width: calc(var(--bolt-reach) * 2);
+  }
+
+  .bolts > span {
+    height: 1.25rem;
+    background: var(--color-accent);
+    border-radius: 0 0.25rem 0.25rem 0;
+    visibility: hidden;
+    transition:
+      transform var(--move) var(--ease-clunk),
+      visibility var(--move);
+  }
+
+  .bolts > span:nth-child(2) {
+    transition-delay: calc(var(--stagger) * 3);
+  }
+
+  .bolts > span:nth-child(3) {
+    transition-delay: calc(var(--stagger) * 6);
+  }
+
+  .bolts[data-thrown='true'] > span {
+    transform: translateX(var(--bolt-reach));
+    visibility: visible;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.625rem 0.875rem;
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-line-strong);
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+    font-size: 1rem;
+    line-height: 1.5;
+    transition: border-color var(--quick);
+  }
+
+  .field::placeholder {
+    color: var(--color-ink-muted);
+    opacity: 100%;
+  }
+
+  .field:hover {
+    border-color: var(--color-ink);
+  }
+
+  .field:focus-visible {
+    border-color: var(--color-ink);
+    outline-offset: 1px;
+  }
+
+  .field[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+
+  .plate .field {
+    border-color: transparent;
+  }
+
+  /* Read-only display of a computed value. */
+  .result {
+    background: var(--color-sunken);
+    border: 0;
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+  }
+
+  /* One click selects the whole value, for people who copy by hand. */
+  .value {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  /*
+   * Space for the longest value the dial can ask for. Without it the plate
+   * would grow while the dial below it is being turned, and the dial would
+   * slide out from under the finger. Counts are lines at the longest setting.
+   */
+  .value-room {
+    min-height: 4lh;
+  }
+
+  @media (width >= 40rem) {
+    .value-room {
+      min-height: 2lh;
+    }
+  }
+
+  /*
+   * The same for a password. Past half the longest length it is set smaller,
+   * so 64 characters take no more height than 32 and little is left empty.
+   */
+  .password-room {
+    min-height: 6rem;
+    font-size: var(--text-value);
+    line-height: var(--text-value--line-height);
+  }
+
+  .password-room[data-long] {
+    font-size: 1rem;
+  }
+
+  @media (width >= 40rem) {
+    .password-room {
+      min-height: 4.5rem;
+    }
+
+    .password-room[data-long] {
+      font-size: 1.25rem;
+    }
+  }
+
+  /* Narrow padding keeps groups from reading as separated by a space. */
+  .value-group {
+    display: inline-block;
+    padding-inline: 0.0625em;
+    border-radius: 3px;
+  }
+
+  /* Alternate groups are tinted so long values can be read in blocks. */
+  .value-group-alt {
+    background: var(--color-tint);
+  }
+
+  /* Darker on every plate: a lighter tint would cost gold digits contrast. */
+  .plate .value-group-alt {
+    background: rgb(0 0 0 / 18%);
+  }
+
+  .value-digit {
+    color: var(--color-digit);
+  }
+
+  .plate .value-digit {
+    color: var(--plate-digit);
+  }
+
+  .value-separator {
+    opacity: 75%;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-plate,
+  .btn-plate-quiet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.875rem;
+    padding: 0.5rem 1.125rem;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-control);
+    font-size: 1rem;
+    font-weight: 650;
+    white-space: nowrap;
+    transition:
+      background-color var(--quick),
+      border-color var(--quick),
+      transform var(--press) var(--ease-stop);
+  }
+
+  .btn-primary {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .btn-primary:hover {
+    background: var(--color-primary-hover);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    border-color: var(--color-line-strong);
+    color: var(--color-ink);
+  }
+
+  .btn-secondary:hover {
+    background: var(--color-tint);
+    border-color: var(--color-ink);
+  }
+
+  .btn-danger {
+    background: var(--color-danger);
+    color: var(--color-surface);
+  }
+
+  .btn-danger:hover {
+    background: color-mix(in srgb, var(--color-danger) 85%, var(--color-ink));
+  }
+
+  /* On a plate the two inks swap, so contrast holds on all seven colors. */
+  .btn-plate {
+    background: var(--on-plate);
+    color: var(--plate);
+  }
+
+  .btn-plate:hover {
+    background: color-mix(in srgb, var(--on-plate) 88%, var(--plate));
+  }
+
+  .btn-plate-quiet {
+    background: var(--plate);
+    border-color: currentcolor;
+    color: var(--on-plate);
+  }
+
+  .btn-plate-quiet:hover {
+    background: color-mix(in srgb, var(--on-plate) 14%, var(--plate));
+  }
+
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-plate:active,
+  .btn-plate-quiet:active,
+  .btn-icon:active {
+    transform: scale(0.96);
+  }
+
+  .btn-secondary:has(input:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /*
+   * Busy and unavailable buttons stay focusable, so the keyboard does not
+   * lose its place, and are marked with aria-disabled instead.
+   */
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  [aria-disabled='true']:not([aria-busy='true']) {
+    opacity: 55%;
+  }
+
+  [aria-busy='true'] {
+    cursor: progress;
+  }
+
+  .btn-small {
+    min-height: 2.5rem;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.9375rem;
+  }
+
+  /* Square icon-only control; callers supply the accessible name. */
+  .btn-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-control);
+    color: var(--color-ink-muted);
+    transition:
+      background-color var(--quick),
+      color var(--quick),
+      transform var(--press) var(--ease-stop);
+  }
+
+  .btn-icon:hover {
+    background: var(--color-tint);
+    color: var(--color-ink);
+  }
+
+  .btn-icon-framed {
+    border-color: var(--color-line-strong);
+    color: var(--color-ink);
+  }
+
+  .plate .btn-icon-framed {
+    background: var(--plate);
+    border-color: currentcolor;
+    color: var(--on-plate);
+  }
+
+  .plate .btn-icon-framed:hover {
+    background: color-mix(in srgb, var(--on-plate) 14%, var(--plate));
+  }
+
+  .btn-icon-plate {
+    background: var(--on-plate);
+    color: var(--plate);
+  }
+
+  .btn-icon-plate:hover {
+    background: color-mix(in srgb, var(--on-plate) 88%, var(--plate));
+    color: var(--plate);
+  }
+
+  .btn-icon-danger:hover {
+    background: var(--color-danger-wash);
+    color: var(--color-danger);
+  }
+
+  /* A checkbox or radio with its label, drawn as a selectable row. */
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.875rem;
+    padding: 0.5rem 0.875rem;
+    background: var(--color-sunken);
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-control);
+    font-size: 1rem;
+    line-height: 1.3;
+    cursor: pointer;
+    transition:
+      background-color var(--quick),
+      border-color var(--quick);
+  }
+
+  .choice:hover {
+    border-color: var(--color-line-strong);
+  }
+
+  .choice:has(> input:checked) {
+    border-color: var(--ink-text);
+  }
+
+  .choice:has(> input:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .choice > input {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    border: 1.5px solid var(--color-line-strong);
+    background: var(--color-surface);
+    cursor: pointer;
+    outline: none;
+    transition:
+      background-color var(--quick),
+      border-color var(--quick);
+  }
+
+  .choice > input:checked {
+    background: var(--ink-text);
+    border-color: var(--ink-text);
+  }
+
+  .choice > input::after {
+    content: '';
+    position: absolute;
+    background: var(--color-line-strong);
+    transition: transform var(--move) var(--ease-clunk);
+  }
+
+  .choice > input:checked::after {
+    background: var(--color-surface);
+  }
+
+  /* Checkbox: a latch that slides across. */
+  .choice > input[type='checkbox'] {
+    width: 2.25rem;
+    height: 1.25rem;
+    border-radius: 0.3125rem;
+  }
+
+  .choice > input[type='checkbox']::after {
+    inset-block: 0.125rem;
+    left: 0.125rem;
+    width: 0.875rem;
+    border-radius: 0.1875rem;
+  }
+
+  .choice > input[type='checkbox']:checked::after {
+    transform: translateX(0.9375rem);
+  }
+
+  /* Radio: the ring and hub of the mark. */
+  .choice > input[type='radio'] {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+  }
+
+  .choice > input[type='radio']::after {
+    inset: 0.25rem;
+    border-radius: 50%;
+    transform: scale(0);
+  }
+
+  .choice > input[type='radio']:checked::after {
+    transform: none;
+  }
+
+  /* Two or three exclusive views of the same tool. */
+  .segments {
+    display: inline-flex;
+    padding: 0.25rem;
+    border-radius: var(--radius-control);
+    background: color-mix(in srgb, currentcolor 14%, transparent);
+  }
+
+  .segments > button {
+    min-height: 2.5rem;
+    padding-inline: 1.25rem;
+    border-radius: 0.25rem;
+    font-weight: 650;
+    transition:
+      background-color var(--quick),
+      color var(--quick);
+  }
+
+  .segments > button:hover {
+    background: color-mix(in srgb, currentcolor 14%, transparent);
+  }
+
+  .segments > button[aria-pressed='true'] {
+    background: var(--on-plate);
+    color: var(--plate);
+  }
+
+  /*
+   * The dial: the mark, large enough to turn. Its face turns under a fixed
+   * brass index and the hub shows the setting.
+   */
+  .dial {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .dial-body {
+    position: relative;
+    width: 14.5rem;
+    aspect-ratio: 240 / 252;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .dial[data-turning] .dial-body {
+    cursor: grabbing;
+  }
+
+  .dial-body > svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .dial-index {
+    stroke: var(--color-accent);
+    stroke-width: 8;
+    stroke-linecap: round;
+  }
+
+  .dial-plate {
+    fill: var(--color-dial);
+    stroke: var(--color-dial-rim);
+    stroke-width: 2;
+  }
+
+  .dial:has(input:focus-visible) .dial-plate {
+    stroke: var(--color-focus);
+    stroke-width: 5;
+  }
+
+  .plate .dial:has(input:focus-visible) .dial-plate {
+    stroke: var(--on-plate);
+  }
+
+  /* On a dark plate the dial needs a darker face to stand out from it. */
+  .plate .dial {
+    --color-dial: var(--intaglio-950);
+    --color-dial-hub: var(--intaglio-900);
+    --color-dial-rim: var(--intaglio-400);
+  }
+
+  .dial-face {
+    transform: rotate(var(--turn));
+    transform-origin: 120px 138px;
+    transition: transform var(--move) var(--ease-clunk);
+  }
+
+  .dial[data-turning] .dial-face {
+    transition: none;
+  }
+
+  .dial-face line {
+    stroke: var(--color-dial-line);
+    stroke-width: 1.5;
+    opacity: 70%;
+  }
+
+  .dial-face line[data-major] {
+    stroke-width: 3.5;
+    opacity: 100%;
+  }
+
+  .dial-face text {
+    fill: var(--color-dial-line);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    font-stretch: 75%;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  /* A full turn when a new value is drawn. */
+  .dial-spin {
+    transform-origin: 120px 138px;
+    animation: dial-spin calc(var(--swing) * 1.4) var(--ease-stop);
+  }
+
+  .dial-hub {
+    fill: var(--color-dial-hub);
+    stroke: var(--color-dial-line);
+    stroke-width: 5;
+  }
+
+  .dial-readout {
+    position: absolute;
+    inset: 9% 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-dial-line);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .dial-value {
+    font-size: 2.75rem;
+    font-stretch: 62%;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The number is also a field. It looks like the readout until pointed at. */
+  input.dial-value {
+    width: 2.6em;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: inherit;
+    text-align: center;
+    cursor: text;
+    pointer-events: auto;
+  }
+
+  input.dial-value:hover,
+  input.dial-value:focus {
+    border-bottom-color: currentcolor;
+  }
+
+  /* Tight, so the focus ring clears the unit under the number. */
+  input.dial-value:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .switcher-option {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding-inline: 0.875rem;
+    border-radius: var(--radius-control);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .switcher-option[aria-selected='true'] {
+    background: var(--plate);
+    color: var(--on-plate);
+  }
+
+  .dial-caption {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  /* The dial without a value: turns while a key is being derived. */
+  .wheel {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 2.5px solid currentcolor;
+    border-radius: 50%;
+    background: linear-gradient(currentcolor, currentcolor) top center / 2.5px
+      55% no-repeat;
+    animation: wheel-turn 900ms linear infinite;
+  }
+
+  [data-motion='calm'] .wheel {
+    animation: wheel-pulse 1200ms ease-in-out infinite alternate;
+  }
+
+  /*
+   * The strength gauge shares the dial's proportions. The needle is the only
+   * part that moves.
+   */
+  .gauge-segment {
+    fill: none;
+    stroke: var(--color-tint);
+    stroke-width: 16;
+    transition: stroke var(--quick);
+  }
+
+  .gauge-needle {
+    transform: rotate(var(--turn));
+    transform-origin: 120px 120px;
+    transition: transform var(--swing) var(--ease-clunk);
+  }
+
+  .gauge-needle line {
+    stroke: var(--color-ink);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .gauge-needle circle {
+    fill: var(--color-ink);
+  }
+
+  /*
+   * The wall of deposit boxes on the home page. Each link is a lit recess
+   * with a door in front, hinged on the left.
+   */
+  .wall {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  @media (width >= 22rem) {
+    .wall {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: minmax(11rem, auto);
+    }
+
+    .wall-wide,
+    .wall-quick {
+      grid-column: span 2;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .wall {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: minmax(13rem, auto);
+    }
+
+    .wall-quick {
+      grid-row: span 2;
+    }
+  }
+
+  .box {
+    position: relative;
+    display: block;
+    height: 100%;
+    background: var(--color-lamp);
+    border-radius: var(--radius-plate);
+    perspective: 2000px;
+  }
+
+  .box:hover,
+  .box:focus-visible {
+    z-index: 1;
+  }
+
+  .box-door {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    height: 100%;
+    padding: 1.125rem;
+    overflow: hidden;
+    background: var(--plate);
+    color: var(--on-plate);
+    border-radius: inherit;
+    transform-origin: left center;
+    transition: transform var(--swing) var(--ease-stop);
+  }
+
+  .box:hover .box-door,
+  .box:focus-visible .box-door {
+    transform: rotateY(var(--door-angle));
+  }
+
+  .box:active .box-door {
+    transform: rotateY(calc(var(--door-angle) * 1.4));
+  }
+
+  /* Calm mode shows the light along the edge without swinging the door. */
+  [data-motion='calm'] .box:is(:hover, :focus-visible, :active) .box-door {
+    transform: none;
+    clip-path: inset(0 0.75rem 0 0 round var(--radius-plate));
+  }
+
+  .box:is(:hover, :focus-visible) .engraving > path {
+    transform: var(--turned);
+  }
+
+  [data-motion='calm'] .box .engraving > path {
+    transform: none;
+  }
+
+  /* Status message block; the tone class sets its colors. */
+  .callout {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: var(--radius-control);
+  }
+
+  .callout-danger {
+    background: var(--color-danger-wash);
+    color: var(--color-danger);
+  }
+
+  .callout-warning {
+    background: var(--color-warning-wash);
+    color: var(--color-warning);
+  }
+
+  .callout-success {
+    background: var(--color-success-wash);
+    color: var(--color-success);
+  }
+
+  .tool-link {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.75rem 0.25rem 0.375rem;
+    border-radius: var(--radius-control);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color var(--quick);
+  }
+
+  .tool-link:hover {
+    background: var(--color-tint);
+  }
+
+  .tool-link[aria-current='page'] {
+    background: var(--plate);
+    color: var(--on-plate);
+    font-weight: 650;
+  }
+
+  /* Square of ink that carries a tool's icon. */
+  .ink-chip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    background: var(--plate);
+    color: var(--on-plate);
+    border-radius: 0.25rem;
+    transition: transform var(--move) var(--ease-clunk);
+  }
+
+  .tool-link:hover .ink-chip {
+    transform: rotate(-8deg);
+  }
+
+  .ink-chip-plain {
+    --plate: var(--color-tint);
+    --on-plate: var(--color-ink);
+  }
+
+  /* Narrow metrics first, so the brand and both links fit in 320px. */
+  .header-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color var(--quick);
+  }
+
+  @media (width >= 40rem) {
+    .header-link {
+      padding-inline: 0.875rem;
+      font-size: 1rem;
+    }
+  }
+
+  .header-link:hover {
+    background: var(--color-tint);
+  }
+
+  .header-link[aria-current='page'] {
+    box-shadow: inset 0 -3px 0 var(--color-accent);
+    border-radius: 0;
+  }
+
+  .mark-face {
+    transform: rotate(var(--turn));
+    transform-origin: 16px 17.5px;
+    transition: transform var(--swing) var(--ease-clunk);
+  }
+
+  .text-link {
+    font-weight: 550;
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .text-link:hover {
+    text-decoration-color: currentcolor;
+  }
+
+  code.inline-code {
+    padding: 0.0625rem 0.3125rem;
+    background: var(--color-tint);
+    border-radius: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+
+  .dialog {
+    width: min(28rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 1.5rem;
+    overflow: auto;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border-radius: var(--radius-plate);
+    animation: arrive var(--move) var(--ease-stop);
+  }
+
+  .dialog::backdrop {
+    background: rgb(4 26 28 / 65%);
+  }
+
+  .drop-target {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 11rem;
+    padding: 1.25rem;
+    border: 2px dashed currentcolor;
+    border-radius: var(--radius-control);
+    text-align: center;
+    transition: background-color var(--quick);
+  }
+
+  .drop-target[data-over] {
+    border-style: solid;
+    background: color-mix(in srgb, currentcolor 12%, transparent);
+  }
+
+  .drop-target:has(input:focus-visible) {
+    outline: 3px solid currentcolor;
+    outline-offset: 2px;
+  }
+}
+
+/* Arrivals move at most a third of a line, so text is readable throughout. */
+@keyframes arrive {
+  from {
+    opacity: 0%;
+    transform: translateY(0.375rem);
+  }
+}
+
+/* A group of characters drops into place like a tumbler. */
+@keyframes tumble {
+  from {
+    transform: translateY(-0.4em) rotateX(50deg);
+  }
+}
+
+@keyframes dial-spin {
+  from {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes wheel-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes wheel-pulse {
+  to {
+    opacity: 40%;
+  }
+}
+
+@keyframes rattle {
+  25% {
+    transform: translateX(-0.375rem);
+  }
+
+  50% {
+    transform: translateX(0.25rem);
+  }
+
+  75% {
+    transform: translateX(-0.125rem);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+.animate-arrive {
+  animation: arrive var(--move) var(--ease-stop);
+}
+
+.animate-tumble .value-group {
+  animation: tumble var(--move) var(--ease-stop) backwards;
+  animation-delay: calc(var(--index) * var(--stagger));
+}
+
+/* A turning dial draws a value per notch; restarting this each time flickers. */
+.tool-body:has(.dial[data-turning]) .value-group {
+  animation: none;
+}
+
+.animate-rattle {
+  animation: rattle var(--move) linear;
+}
+
+.animate-pop {
+  animation: pop var(--move) var(--ease-clunk);
+}
+
+/* The page crossfades while the plate travels. Clicks pass straight through. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--quick);
+}
+
+/* Gone at once, so two titles are never readable over each other. */
+::view-transition-old(plate) {
+  animation-duration: var(--press);
+}
+
+::view-transition-group(plate) {
+  animation-duration: var(--move);
+  animation-timing-function: var(--ease-stop);
+}
+
+@media (forced-colors: active) {
+  /* System colors replace author fills, so state needs a forced one. */
+  .plate,
+  .panel,
+  .box-door,
+  .dialog {
+    border: 1px solid CanvasText;
+  }
+
+  .choice > input {
+    appearance: auto;
+  }
+
+  .choice > input::after {
+    content: none;
+  }
+
+  .gauge-segment[data-filled] {
+    forced-color-adjust: none;
+    stroke: CanvasText;
+  }
+
+  .bolts > span {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  /* A light drawing on its own dark face, legible on any system color. */
+  .dial-body {
+    forced-color-adjust: none;
+  }
+
+  .tool-link[aria-current='page'],
+  .header-link[aria-current='page'],
+  .segments > button[aria-pressed='true'] {
+    border: 2px solid Highlight;
+  }
+
+  .skip-link {
+    border: 1px solid CanvasText;
+  }
+}

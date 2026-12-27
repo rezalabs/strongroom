@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://rezalabs.github.io/strongroom/</loc>
+  </url>
+  <url>
+    <loc>https://rezalabs.github.io/strongroom/how-it-works</loc>
+  </url>
+  <url>
+    <loc>https://rezalabs.github.io/strongroom/privacy</loc>
+  </url>
+  <url>
+    <loc>https://rezalabs.github.io/strongroom/terms</loc>
+  </url>
+  <url>
+    <loc>https://rezalabs.github.io/strongroom/tools/password-generator</loc>
+  </url>
+  <url>
+    <loc>https://rezalabs.github.io/strongroom/tools/passphrase-generator</loc>
+  </url>
+  <url>
+    <loc>https://rezalabs.github.io/strongroom/tools/password-strength</loc>
+  </url>
+  <url>
+    <loc>https://rezalabs.github.io/strongroom/tools/hash-generator</loc>
+  </url>
+  <url>
+    <loc>https://rezalabs.github.io/strongroom/tools/token-generator</loc>
+  </url>
+  <url>
+    <loc>https://rezalabs.github.io/strongroom/tools/encryption-tool</loc>
+  </url>
+  <url>
+    <loc>https://rezalabs.github.io/strongroom/tools/secure-notes</loc>
+  </url>
+</urlset>

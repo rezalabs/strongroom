@@ -1,0 +1,83 @@
+{
+  "name": "strongroom",
+  "version": "1.0.0",
+  "description": "Client-side security tools suite: password and passphrase generators, strength analysis, hashing, encryption, and secure notes. Zero cloud, zero tracking.",
+  "private": true,
+  "license": "MIT",
+  "author": {
+    "name": "RezaLabs",
+    "url": "https://rezalabs.com"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "knip": "knip --production --strict",
+    "lint": "eslint . --report-unused-disable-directives --max-warnings 0 && stylelint src/**/*.css",
+    "lint:fix": "eslint . --fix",
+    "preview": "vite preview",
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "express": "^4.18.2",
+    "lucide-react": "^0.561.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-helmet-async": "^2.0.5",
+    "react-router-dom": "^7.10.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@tailwindcss/postcss": "^4.1.18",
+    "@testing-library/jest-dom": "^6.1.5",
+    "@testing-library/react": "^14.1.2",
+    "@types/react": "^18.2.47",
+    "@types/react-dom": "^18.2.18",
+    "@vitejs/plugin-react": "^5.1.2",
+    "@vitest/coverage-v8": "^4.1.12",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.33.2",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.5",
+    "globals": "^17.15.0",
+    "jsdom": "^28.1.0",
+    "knip": "^5.0.0",
+    "postcss": "^8.5.6",
+    "prettier": "^3.8.3",
+    "stylelint": "^16.0.0",
+    "stylelint-config-standard": "^36.0.0",
+    "stylelint-config-tailwindcss": "^1.0.1",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.3.3",
+    "vite": "^7.3.1",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || ^26.0.0"
+  },
+  "keywords": [
+    "client-side",
+    "encryption",
+    "generator",
+    "passphrase",
+    "password",
+    "privacy",
+    "pwa",
+    "react",
+    "security",
+    "webcrypto"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rezalabs/strongroom"
+  },
+  "homepage": "https://rezalabs.github.io/strongroom/"
+}
