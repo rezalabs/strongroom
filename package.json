@@ -1,6 +1,6 @@
 {
   "name": "strongroom",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Client-side security tools suite: password and passphrase generators, strength analysis, hashing, encryption, and secure notes. Zero cloud, zero tracking.",
   "private": true,
   "license": "MIT",
