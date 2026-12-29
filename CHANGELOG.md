@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Link the RezaLabs maker credit in the README and footer to its website.
 - Encryption Tool: clear the result and its copy controls when the passphrase changes, so a visible result always matches the passphrase above it.
+- Password Strength: estimate recognized EFF short wordlist passphrases from their words and explain that the pattern estimate can overrate word-based phrases.
 
 ## [1.0.0] - 2026-12-27
 

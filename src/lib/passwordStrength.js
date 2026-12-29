@@ -1,4 +1,6 @@
 import { COMMON_PASSWORDS } from './commonPasswords';
+import { EFF_SHORT_WORDLIST } from './effShortWordlist';
+import { BITS_PER_WORD, numberBits } from './passphrase';
 
 /**
  * @typedef {Object} PasswordAnalysis
@@ -8,6 +10,7 @@ import { COMMON_PASSWORDS } from './commonPasswords';
  * @property {string | null} warning - Most important detected weakness
  * @property {string[]} suggestions - Actionable improvements
  * @property {{lowercase: boolean, uppercase: boolean, numbers: boolean, symbols: boolean}} classes
+ * @property {number | null} passphraseWords - Recognized EFF passphrase word count, or null
  */
 
 /** Characters commonly substituted for letters in passwords. */
@@ -40,6 +43,13 @@ const KEYBOARD_ROWS = [
 const COMMON_RANK = new Map(
   COMMON_PASSWORDS.map((password, index) => [password, index + 1])
 );
+
+const EFF_WORDS = new Set(EFF_SHORT_WORDLIST);
+const MAX_WORD_LENGTH = Math.max(
+  ...EFF_SHORT_WORDLIST.map((word) => word.length)
+);
+const MIN_PASSPHRASE_WORDS = 2;
+const PASSPHRASE_SEPARATORS = new Set([' ', '-', '_', '.']);
 
 const MIN_CONTAINED_COMMON_LENGTH = 5;
 const MIN_SEQUENCE_LENGTH = 3;
@@ -86,6 +96,69 @@ function foldLeet(value) {
     mapped += LEET_SUBSTITUTIONS[character] ?? character;
   }
   return stripSymbols(mapped);
+}
+
+/**
+ * Reads a passphrase made from the EFF short wordlist, optionally with every
+ * word capitalized and one trailing digit, and returns its words. Any other
+ * value falls through to the character-pattern estimate.
+ * @param {string} value
+ * @returns {{ words: string[], hasNumber: boolean } | null}
+ */
+function parseEffPassphrase(value) {
+  const words = [];
+  let hasNumber = false;
+  let index = 0;
+
+  while (index < value.length) {
+    let wordEnd = -1;
+    let word = '';
+    for (
+      let end = Math.min(value.length, index + MAX_WORD_LENGTH);
+      end > index;
+      end--
+    ) {
+      const raw = value.slice(index, end);
+      const lower = raw.toLowerCase();
+      if (!EFF_WORDS.has(lower)) continue;
+      const capitalized = lower[0].toUpperCase() + lower.slice(1);
+      if (raw !== lower && raw !== capitalized) continue;
+      wordEnd = end;
+      word = lower;
+      break;
+    }
+    if (wordEnd === -1) return null;
+    index = wordEnd;
+    words.push(word);
+
+    if (index < value.length && /[0-9]/.test(value[index])) {
+      if (hasNumber) return null;
+      hasNumber = true;
+      index += 1;
+    }
+
+    if (index === value.length) break;
+    if (!PASSPHRASE_SEPARATORS.has(value[index])) return null;
+    index += 1;
+    if (index === value.length) return null;
+  }
+
+  return words.length >= MIN_PASSPHRASE_WORDS ? { words, hasNumber } : null;
+}
+
+/**
+ * Finds the smallest block of words that repeats to form the whole list.
+ * @param {string[]} words
+ * @returns {number}
+ */
+function smallestWordPeriod(words) {
+  for (let period = 1; period <= words.length / 2; period++) {
+    if (words.length % period !== 0) continue;
+    if (words.every((word, index) => word === words[index % period])) {
+      return period;
+    }
+  }
+  return words.length;
 }
 
 /**
@@ -331,6 +404,19 @@ function buildSuggestions(value, bits, issues, classes) {
 }
 
 /**
+ * @param {number} bits
+ * @returns {string[]}
+ */
+function passphraseSuggestions(bits) {
+  if (bits >= 80) {
+    return [
+      'No obvious weaknesses detected. This is an estimate, not a guarantee.',
+    ];
+  }
+  return ['Add a word or two.'];
+}
+
+/**
  * Estimates password strength from length, character variety, a
  * common-password list, and predictable patterns. The result is a heuristic,
  * not a guarantee, and is intended to catch obviously weak passwords.
@@ -348,6 +434,28 @@ export function analyzePassword(password) {
       warning: null,
       suggestions: [],
       classes,
+      passphraseWords: null,
+    };
+  }
+
+  const passphrase = parseEffPassphrase(password);
+  if (passphrase) {
+    const wordCount = passphrase.words.length;
+    const period = smallestWordPeriod(passphrase.words);
+    const repeated = period < wordCount;
+    const countedWords = repeated ? period : wordCount;
+    const bits =
+      countedWords * BITS_PER_WORD +
+      (passphrase.hasNumber ? numberBits(countedWords) : 0);
+    const { score, label } = bandFor(bits);
+    return {
+      score,
+      label,
+      bits,
+      warning: repeated ? WARNINGS.repeated : null,
+      suggestions: passphraseSuggestions(bits),
+      classes,
+      passphraseWords: wordCount,
     };
   }
 
@@ -407,5 +515,6 @@ export function analyzePassword(password) {
     warning: warningFor(issues),
     suggestions: buildSuggestions(password, bits, issues, classes),
     classes,
+    passphraseWords: null,
   };
 }

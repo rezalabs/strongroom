@@ -14,7 +14,7 @@ Strongroom is for anyone who needs a secret generated, checked, or encrypted and
 
 - **Password Generator:** random passwords from 8 to 64 characters, with configurable character sets and two symbol sets or a list of your own, at least one character from every set you select, an option to leave out look-alike characters, and a live entropy estimate. The home page offers one ready to copy, drawn to the same settings.
 - **Passphrase Generator:** memorable passphrases from the 1296-word EFF short wordlist, with a configurable word count and separator, optional capitals and a digit for sites that insist on them, and a live entropy estimate.
-- **Password Strength:** an estimate built from length, character variety, a list of 994 common passwords, repeated blocks, sequences, keyboard patterns, and word plus year suffixes, reported with an average guessing time and specific suggestions.
+- **Password Strength:** an estimate built from length, character variety, a list of 994 common passwords, repeated blocks, sequences, keyboard patterns, and word plus year suffixes, with a word-based estimate for recognized EFF passphrases, reported with an average guessing time and specific suggestions.
 - **Hash Generator:** SHA-256, SHA-384, and SHA-512 digests of any text or of a file up to 512 MB, shown in hex and base64, with a comparison against a published checksum.
 - **Token Generator:** UUID v4, hex, base64url, and alphanumeric tokens with a configurable length, one at a time or in batches of 5, 10, or 25 that can be saved as a text file.
 - **Encryption Tool:** AES-GCM 256-bit encryption and decryption of arbitrary text, with the key derived from your passphrase by PBKDF2.
@@ -100,7 +100,7 @@ Run `npm run build`, then `npm start`. The server serves `dist/`, applies `X-Con
 - Secure Notes writes only ciphertext to `localStorage`. There is no IndexedDB, no cookie, and no sync. An exported backup is the encrypted envelope, not plaintext.
 - The Content Security Policy in `index.html` allows scripts, styles, fonts, images, connections, forms, and the manifest only from the same origin. Styles also allow inline style attributes, which components use for CSS custom properties. A policy delivered by a meta tag cannot enforce `frame-ancestors`, so clickjacking protection comes from the `X-Frame-Options: DENY` header, which the Express server sends and a static host should send too.
 - Fonts are self-hosted, and a page view makes no third-party request.
-- The strength analyzer is a heuristic. It catches common weaknesses and cannot prove a password is safe.
+- The strength analyzer is a heuristic. It catches common weaknesses and cannot prove a password is safe. It reads characters, so it can overrate word-based phrases; phrases recognized as words from the EFF short wordlist are estimated by their words instead.
 - Secure Notes has no recovery. A forgotten master password means the notes are gone.
 - A service worker keeps a copy of the application files for offline use. It is written at build time from `scripts/sw.js`, handles only same-origin GET requests, asks the network first for pages so a new release is picked up, and never sees anything entered into a tool.
 - Display and generator settings are stored unencrypted in `localStorage` under `strongroom_prefs_v1`. They hold choices such as the theme and the password length, never a value a tool generated or received. The one typed entry is a list of password symbols, reduced to punctuation.

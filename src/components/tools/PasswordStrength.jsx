@@ -154,6 +154,12 @@ export function PasswordStrength() {
                 , or {describeGuessTime(analysis.bits)} of guessing at 10
                 billion tries a second.
               </p>
+              {analysis.passphraseWords && (
+                <p className="mt-1 text-sm text-ink-muted">
+                  Counted as {analysis.passphraseWords} words from the EFF short
+                  wordlist.
+                </p>
+              )}
             </div>
           ) : (
             <p className="max-w-xs text-center text-ink-muted sm:text-left">
@@ -217,7 +223,10 @@ export function PasswordStrength() {
 
             <p className="hint">
               Estimate based on length, character variety, common-password
-              lists, and predictable patterns. It is not a guarantee.
+              lists, and predictable patterns. It reads characters, so it can
+              overrate word-based phrases. A recognized phrase from the EFF
+              short wordlist is estimated by its words instead. It is not a
+              guarantee.
             </p>
           </>
         )}

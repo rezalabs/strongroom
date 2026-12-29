@@ -86,6 +86,31 @@ describe('PasswordStrength', () => {
     ).toBeInTheDocument();
   });
 
+  it('matches the generator estimate for a recognized passphrase', () => {
+    renderWithProviders(<PasswordStrength />);
+
+    typePassword('acid acorn acre acts afar affix aged agent');
+    expect(screen.getByText('83 bits')).toBeInTheDocument();
+    expect(
+      screen.getByText('Counted as 8 words from the EFF short wordlist.')
+    ).toBeInTheDocument();
+
+    typePassword('Acid-Acorn3-Acre-Acts-Afar-Affix-Aged-Agent');
+    expect(screen.getByText('89 bits')).toBeInTheDocument();
+  });
+
+  it('explains that the pattern estimate can overrate word-based phrases', () => {
+    renderWithProviders(<PasswordStrength />);
+
+    typePassword('correct horse battery staple');
+
+    expect(
+      screen.getByText(
+        /It reads characters, so it can overrate word-based phrases/
+      )
+    ).toBeInTheDocument();
+  });
+
   it('reports the character classes present in the password', () => {
     renderWithProviders(<PasswordStrength />);
 

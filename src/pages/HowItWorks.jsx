@@ -236,7 +236,9 @@ export function HowItWorks() {
           analyzer combines length and character variety with a list of 994
           common passwords, repeated-block detection, sequences, keyboard
           patterns, and word-plus-year suffixes. It then reports the estimated
-          entropy and specific suggestions.
+          entropy and specific suggestions. Because it reads characters, it can
+          overrate word-based phrases; phrases recognized as words from the EFF
+          short wordlist are estimated by their words instead.
         </p>
         <div className="callout callout-warning">
           <AlertTriangle
