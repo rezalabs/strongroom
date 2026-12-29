@@ -171,6 +171,16 @@ describe('EncryptionTool', () => {
     expect(findResultTextarea()).toBeUndefined();
   });
 
+  it('drops a result and its copy control once the passphrase changes', async () => {
+    renderWithProviders(<EncryptionTool />);
+    await encryptText();
+
+    typeInto('You need this again to decrypt', 'a different passphrase');
+
+    expect(findResultTextarea()).toBeUndefined();
+    expect(screen.queryByTitle('Copy result')).not.toBeInTheDocument();
+  });
+
   it('warns about a weak passphrase without blocking it', () => {
     renderWithProviders(<EncryptionTool />);
 

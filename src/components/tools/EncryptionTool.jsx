@@ -193,6 +193,7 @@ export function EncryptionTool() {
             readOnly={busy}
             onChange={(e) => {
               setPassword(e.target.value);
+              setOutput('');
               setError('');
             }}
             placeholder={

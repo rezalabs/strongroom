@@ -28,6 +28,7 @@ These are project-specific rules for AI assistants working on this codebase. The
 - **Durations and easings come only from the motion tokens** in `:root`. Calm mode sets them to zero, so an animation that uses a literal duration ignores the user's choice. Animate `transform` and `opacity` only.
 - **Buttons that are busy or unavailable use `aria-disabled`**, not `disabled`, so the keyboard focus stays where it was. The handler has to return early.
 - **Colors come only from the semantic tokens.** `@theme` resets Tailwind's default palette with `--color-*: initial`, so utilities such as `bg-white` or `text-gray-500` generate nothing; use roles such as `bg-surface` and `text-ink-muted`.
+- **The Encryption Tool clears its result whenever the text, mode, or passphrase changes.** A visible result always belongs to the fields above it.
 - **Tests live alongside source files** with `.test.jsx` or `.test.js` suffixes. Test setup is in `src/test/setup.js`.
 - **Use `lucide-react` for icons.** The only drawn SVG components are the identity elements `Mark`, `Dial`, and `Engraving`, and the strength gauge.
 - **State management is local.** Use React hooks. No Redux, Zustand, or other global state libraries.
